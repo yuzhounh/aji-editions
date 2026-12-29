@@ -48,9 +48,9 @@ const linkDefs = [
 
 function EditionDataRow({ label, status }: { label: string; status: string }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_10.75rem] items-baseline gap-x-3">
-      <span>{label}</span>
-      <span className="font-mono">— {status}</span>
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 tabular-nums">
+      <span className="font-medium text-foreground">{label}</span>
+      <span className="text-xs">{status}</span>
     </div>
   );
 }
@@ -153,7 +153,7 @@ export default function AboutPage() {
           <div className="rounded-lg border border-border/60 bg-muted/30 p-4 space-y-4">
             <p className="font-medium text-foreground">{t('about.dataSourceTitle')}</p>
             <p>{t('about.dataSourceIntro')}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {editionsNewestFirst.map((edition) => {
                 const hasPartition = editionHasPartition(edition);
                 const partitionLabel =
@@ -171,21 +171,22 @@ export default function AboutPage() {
                     key={edition.id}
                     type="button"
                     onClick={() => setEditionId(edition.id)}
-                    className={`w-full rounded-lg border p-4 text-left transition-colors ${
+                    aria-pressed={isActive}
+                    className={`flex w-full flex-col rounded-lg border p-3 text-left tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       isActive
                         ? 'border-primary/50 bg-primary/5'
                         : 'border-border/60 bg-background hover:border-primary/30'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-medium">
+                    <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold">
                         {locale === 'zh' ? edition.label.zh : edition.label.en}
                       </span>
-                      {isActive && <Badge variant="secondary">{t('edition.currentLabel')}</Badge>}
+                      {isActive && <Badge className="bg-primary/10 text-primary hover:bg-primary/10">{t('edition.currentLabel')}</Badge>}
                     </div>
-                    <div className="mt-2 space-y-1 text-sm text-muted-foreground">
+                    <div className="mt-2 w-full space-y-2 text-sm text-muted-foreground">
                       <EditionDataRow
-                        label={`${t('about.dataJcr')} ${getJcrReleaseYear(edition.impactFactorYear)}`}
+                        label={`JCR ${getJcrReleaseYear(edition.impactFactorYear)} · JIF ${edition.impactFactorYear}`}
                         status={t('about.editionRelease', { date: edition.impactFactorReleaseDate })}
                       />
                       {hasPartition ? (

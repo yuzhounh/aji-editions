@@ -19,97 +19,49 @@ type EditionSwitcherProps = {
   compact?: boolean;
 };
 
-function EditionOption({
-  edition,
-  locale,
-  compact = false,
-  showSubtitle = true,
-}: {
-  edition: {
-    label: { zh: string; en: string };
-    impactFactorYear: number;
-    partitionYear: number;
-    partitionType: "cas" | "xr" | "jcr-only";
-  };
-  locale: "zh" | "en";
-  compact?: boolean;
-  showSubtitle?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex flex-col items-start",
-        compact ? "gap-0 leading-none" : "gap-0.5 leading-tight"
-      )}
-    >
-      <span
-        className={cn(
-          compact && !showSubtitle
-            ? "text-sm font-medium leading-none"
-            : compact
-              ? "text-xs font-medium"
-              : "font-medium"
-        )}
-      >
-        {locale === "zh" ? edition.label.zh : edition.label.en}
-      </span>
-      {showSubtitle && (
-        <span
-          className={cn(
-            "text-muted-foreground group-focus/edition:text-accent-foreground",
-            compact ? "text-[10px] leading-none" : "text-xs"
-          )}
-        >
-          {getEditionDisplayLabel(edition)}
-        </span>
-      )}
-    </div>
-  );
-}
-
 export default function EditionSwitcher({
   className,
   compact = false,
 }: EditionSwitcherProps) {
-  const { editions, currentEditionId, setEditionId } = useEdition();
+  const { editions, currentEdition, currentEditionId, setEditionId } = useEdition();
   const { locale, t } = useTranslation();
-  const sortedEditions = sortEditionsByYearDesc(editions);
-  const currentEdition = editions.find((edition) => edition.id === currentEditionId);
+  const currentLabel = currentEdition.label[locale];
 
   return (
     <Select value={currentEditionId} onValueChange={setEditionId}>
       <SelectTrigger
         className={cn(
-          "h-10 gap-1.5 border-border/70 bg-background/80 px-2.5 py-0",
-          !className?.includes("w-") && (compact ? "w-[136px]" : "w-[142px] sm:w-[158px]"),
+          "h-10 gap-1.5 rounded-lg border-primary/30 bg-primary/5 px-2.5 py-0 font-semibold tabular-nums transition-colors hover:border-primary/60 data-[state=open]:border-primary [&>svg]:shrink-0",
+          compact ? "w-[140px]" : "w-[148px] sm:w-[158px]",
           className
         )}
-        aria-label={t("edition.switcherLabel")}
+        aria-label={`${t("edition.switcherLabel")} · ${currentLabel} · ${getEditionDisplayLabel(currentEdition)}`}
       >
-        <CalendarRange className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <SelectValue asChild>
-          {currentEdition ? (
-            <div className="flex min-w-0 flex-1 items-center overflow-hidden text-left">
-              <EditionOption
-                edition={currentEdition}
-                locale={locale}
-                compact
-                showSubtitle={false}
-              />
-            </div>
-          ) : (
-            <span />
-          )}
-        </SelectValue>
+        <CalendarRange aria-hidden className="h-4 w-4 text-primary" />
+        <SelectValue>{currentLabel}</SelectValue>
       </SelectTrigger>
-      <SelectContent align="end">
-        {sortedEditions.map((edition) => (
+      <SelectContent
+        align="end"
+        collisionPadding={10}
+        className="w-[17rem] max-w-[calc(100vw-1.5rem)] rounded-xl"
+      >
+        {sortEditionsByYearDesc(editions).map((edition) => (
           <SelectItem
             key={edition.id}
             value={edition.id}
-            className="group/edition pl-2 pr-2 [&>span:first-child]:hidden"
+            textValue={edition.label[locale]}
+            className="cursor-pointer rounded-md py-2 pl-8 pr-3 tabular-nums focus:bg-muted focus:text-foreground data-[state=checked]:bg-primary/10 data-[state=checked]:text-primary data-[state=checked]:focus:ring-1 data-[state=checked]:focus:ring-inset data-[state=checked]:focus:ring-primary/50 [&>span:last-child]:flex-1"
           >
-            <EditionOption edition={edition} locale={locale} />
+            <span className="flex items-baseline justify-between gap-2 font-semibold">
+              {edition.label[locale]}
+              <span className="text-xs font-medium">JIF {edition.impactFactorYear}</span>
+            </span>
+            <span className="mt-0.5 block text-xs leading-4 text-muted-foreground">
+              {getEditionDisplayLabel(edition)}
+              {edition.partitionType === "jcr-only" && (
+                <> · {locale === "zh" ? "暂无分区" : "No partition"}</>
+              )}
+            </span>
           </SelectItem>
         ))}
       </SelectContent>

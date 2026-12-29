@@ -1,6 +1,9 @@
 
 {
     "nav": {
+        "menu": "页面导航",
+        "openMenu": "打开菜单",
+        "closeMenu": "关闭菜单",
         "search": "搜索",
         "browse": "浏览",
         "favorites": "收藏",
@@ -43,8 +46,12 @@
         "unfavorite": "从收藏中移除",
         "basicInfo": "基本信息",
         "year": "年份",
+        "partitionTableYear": "分区表年份",
+        "impactFactorYear": "影响因子数据年",
         "review": "综述期刊",
         "impactFactor": "影响因子",
+        "selectJournal": "选择期刊 {{name}}",
+        "rank": "排名",
         "openAccess": "开放获取",
         "oa": "OA",
         "apc": "文章处理费",
@@ -74,8 +81,11 @@
         "historyMajorPartition": "大类分区",
         "historyAuthority": "权威级别",
         "historyMinorCategories": "小类",
-        "historyIfFootnote": "横轴为 Clarivate JCR 发布版（如 JCR 2025）；数据来自 AJI 各 edition 配对的 JCR 影响因子。",
-        "historyPartitionFootnote": "分区列标注 CAS / XR 年份；中科院与新锐体系切换时请以分区体系列为准。",
+        "historyIfFootnote": "横轴为 JCR 发布年。各点显示对应 AJI 版本收录的影响因子，实心点标记当前版本的数值。",
+        "historyPartitionFootnote": "分区年份以中科院（CAS）或新锐（XR）分区表为准，可能与 AJI 版本年份不同。",
+        "historyUnplotted": "未绘入曲线",
+        "historyNotListed": "该版未收录",
+        "historyNoEdition": "无对应版本",
         "historyNoIfData": "暂无可用影响因子数据。",
         "historyNoPartitionData": "暂无分区数据（如 2027 版仅含 JCR 影响因子）。"
     },

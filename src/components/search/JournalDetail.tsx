@@ -17,7 +17,6 @@ import {
   CalendarDays,
   Barcode,
   Globe,
-  TrendingUp,
   BookMarked,
   Award,
   DollarSign,
@@ -44,6 +43,7 @@ import AddToFavoritesDialog from "../favorites/AddToFavoritesDialog";
 import { collection, query, where } from 'firebase/firestore';
 import { Skeleton } from "../ui/skeleton";
 import JournalHistoryDialog from "./JournalHistoryDialog";
+import { EditionMetrics } from "./EditionMetrics";
 
 interface JournalDetailProps {
   journal: Journal;
@@ -61,23 +61,15 @@ function summaryCacheKey(issn: string, locale: string, editionId: string) {
   return `${getPrimaryIssn(issn)}:${locale}:${editionId}`;
 }
 
-const formatImpactFactor = (factor: number | string) => {
-    const num = Number(factor);
-    if (!isNaN(num) && String(factor).trim() !== "" && !String(factor).includes('<')) {
-      return num.toFixed(1);
-    }
-    return factor;
-};
-
 const InfoItem = ({ icon: Icon, label, value, isOA }: { icon: React.ElementType, label: string, value: React.ReactNode, isOA?: boolean }) => {
     const { t } = useTranslation();
     return (
-        <div className="flex items-start">
-            <Icon className="h-5 w-5 text-accent mr-3 mt-1 shrink-0" />
-            <div>
-                <p className="text-sm font-medium text-muted-foreground">{label}</p>
-                <div className="flex items-center gap-2">
-                    <div className="text-base font-semibold">{value || "-"}</div>
+        <div className="flex min-w-0 items-start gap-2.5">
+            <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+            <div className="min-w-0">
+                <p className="text-sm text-muted-foreground">{label}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                    <div className="font-medium tabular-nums [overflow-wrap:anywhere]">{value || "—"}</div>
                     {isOA && <Badge variant="openAccess">{t('journal.oa')}</Badge>}
                 </div>
             </div>
@@ -90,8 +82,8 @@ const ApcInfoItem = ({ journalName }: { journalName: string }) => {
     const { t } = useTranslation();
 
     return (
-        <div className="flex items-start">
-            <DollarSign className="h-5 w-5 text-accent mr-3 mt-1 shrink-0" />
+        <div className="flex items-start gap-2.5">
+            <DollarSign aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
             <div>
                 <p className="text-sm font-medium text-muted-foreground">{t('journal.apc')}</p>
                  <a 
@@ -116,7 +108,7 @@ export default function JournalDetail({ journal, onBack, onJournalSelect, isHist
   const { user, firestore } = useFirebase();
   const { t, locale } = useTranslation();
   const { currentEditionId, hasHistory } = useEdition();
-  const { partition, description, hasPartition } = usePartitionTerminology();
+  const { partition, hasPartition } = usePartitionTerminology();
   const [isFavoritesDialogOpen, setIsFavoritesDialogOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
@@ -182,8 +174,8 @@ export default function JournalDetail({ journal, onBack, onJournalSelect, isHist
 
 
   return (
-    <div className="space-y-6 animate-in fade-in-50 duration-300">
-      <div className="flex items-center gap-4">
+    <div className="space-y-4 animate-in fade-in-50 duration-300">
+      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-3">
         <Button 
           variant="outline" 
           size="icon" 
@@ -192,22 +184,21 @@ export default function JournalDetail({ journal, onBack, onJournalSelect, isHist
         >
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <div className="flex min-w-0 flex-1 items-center gap-3 justify-between">
-          <h2 className="font-headline text-2xl md:text-3xl font-bold tracking-tight min-w-0">
+          <h2 className="col-span-full row-start-2 min-w-0 font-headline text-2xl font-bold leading-tight tracking-tight [overflow-wrap:anywhere] sm:col-span-1 sm:col-start-2 sm:row-start-1 md:text-3xl">
             {journal.journalName}
           </h2>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="col-start-3 row-start-1 flex items-center gap-2">
             {showHistoryButton && (
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                className="px-3"
                 aria-label={t("journal.viewHistory")}
                 title={t("journal.viewHistory")}
                 onClick={() => setIsHistoryOpen(true)}
               >
-                <LineChart className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">{t("journal.viewHistory")}</span>
+                <LineChart aria-hidden />
+                <span>{t("journal.viewHistory")}</span>
               </Button>
             )}
             <Button
@@ -215,6 +206,7 @@ export default function JournalDetail({ journal, onBack, onJournalSelect, isHist
               size="icon"
               onClick={handleFavoriteClick}
               disabled={!!user && isFavoriteLoading}
+              aria-pressed={isFavorited}
               aria-label={t('journal.favorite')}
             >
               <Heart className={`h-5 w-5 ${user && isFavorited ? "fill-current" : ""}`} />
@@ -227,30 +219,33 @@ export default function JournalDetail({ journal, onBack, onJournalSelect, isHist
               />
             )}
           </div>
-        </div>
       </div>
 
+      <EditionMetrics journal={journal} />
       <JournalHistoryDialog
         journal={journal}
         open={isHistoryOpen}
         onOpenChange={setIsHistoryOpen}
       />
 
-      <div className="space-y-6">
-        <div className={`grid grid-cols-1 ${hasPartition ? "journal-detail-grid lg:grid-cols-3" : ""} gap-6`}>
+      <div className="space-y-4">
+        <div className={`grid grid-cols-1 ${hasPartition ? "journal-detail-grid lg:grid-cols-3" : ""} gap-4`}>
             <Card className={hasPartition ? "lg:col-span-1" : ""}>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-xl font-headline">
-                        <BookOpen className="text-primary"/>
+                <CardHeader className="p-5 pb-4">
+                    <CardTitle className="flex items-center gap-2 text-lg font-headline">
+                        <BookOpen aria-hidden className="h-5 w-5 text-primary"/>
                         {t('journal.basicInfo')}
                     </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                    <InfoItem icon={CalendarDays} label={t('journal.year')} value={journal.year} />
+                <CardContent className={`grid gap-3 p-5 pt-0 ${hasPartition ? "" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
+                    <InfoItem
+                      icon={CalendarDays}
+                      label={t(hasPartition ? 'journal.partitionTableYear' : 'journal.impactFactorYear')}
+                      value={journal.year}
+                    />
                     <InfoItem icon={Barcode} label="ISSN/EISSN" value={formatIssn(journal.issn)} />
                     <InfoItem icon={BookCopy} label={t('journal.review')} value={journal.review === '是' ? t('yes') : t('no')} />
                     <InfoItem icon={BookMarked} label="Web of Science" value={journal.webOfScience} />
-                    <InfoItem icon={TrendingUp} label={t('journal.impactFactor')} value={formatImpactFactor(journal.impactFactor)} />
                     <InfoItem icon={Globe} label={t('journal.openAccess')} value={journal.openAccess === '是' ? t('yes') : t('no')} isOA={journal.openAccess === '是'} />
                     {journal.openAccess === '是' && <ApcInfoItem journalName={journal.journalName} />}
                 </CardContent>
@@ -258,14 +253,13 @@ export default function JournalDetail({ journal, onBack, onJournalSelect, isHist
             
             {hasPartition && (
             <Card className="journal-detail-partition lg:col-span-2">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-xl font-headline">
-                        <Award className="text-primary"/>
+                <CardHeader className="p-5 pb-2">
+                    <CardTitle className="flex items-center gap-2 text-lg font-headline">
+                        <Award aria-hidden className="h-5 w-5 text-primary"/>
                         {partition}
                     </CardTitle>
-                    <CardDescription>{description}</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-5 pt-0">
                     <CasPartitionDisplay journal={journal} />
                 </CardContent>
             </Card>

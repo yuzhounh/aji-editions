@@ -15,41 +15,7 @@ import { useTranslation } from "@/i18n/provider";
 import { usePartitionTerminology } from "@/hooks/use-partition-terminology";
 import { getMajorCategoryName, getMinorCategoryName } from "@/i18n/categories";
 
-const getPartitionBadgeVariant = (partition: string): "level1" | "level2" | "level3" | "level4" | "secondary" => {
-    const mainPartition = partition.charAt(0);
-    switch (mainPartition) {
-        case '1': return "level1";
-        case '2': return "level2";
-        case '3': return "level3";
-        case '4': return "level4";
-        default: return "secondary";
-    }
-};
-
-const PartitionBadge = ({ partition }: { partition: string }) => {
-    const { t } = useTranslation();
-    const match = partition.match(/(\d+)/);
-    if (!match) return <Badge variant="secondary">{partition}</Badge>;
-  
-    const [, main] = match;
-
-    let mainPartitionText;
-    switch (main) {
-        case '1': mainPartitionText = t('cas.partitions.1'); break;
-        case '2': mainPartitionText = t('cas.partitions.2'); break;
-        case '3': mainPartitionText = t('cas.partitions.3'); break;
-        case '4': mainPartitionText = t('cas.partitions.4'); break;
-        default: mainPartitionText = main;
-    }
-    
-    const variant = getPartitionBadgeVariant(main);
-  
-    return (
-      <Badge variant={variant} className="min-w-[36px] flex justify-center">
-          {mainPartitionText}
-      </Badge>
-    );
-};
+import { PartitionBadge } from "./PartitionBadge";
 
 const getPartitionDetails = (partition: string): string => {
     // Regex to find content inside square brackets, e.g., "[312/5603]".
@@ -102,14 +68,14 @@ export default function CasPartitionDisplay({ journal }: CasPartitionDisplayProp
   const { ns } = usePartitionTerminology();
 
   return (
-    <div className="space-y-4">
-       <div>
-        <div className="flex items-center gap-2 mb-2">
-            <h4 className="text-sm font-semibold text-muted-foreground">{t(`${ns}.authorityLevel`)}</h4>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <div className="flex items-center">
+            <h4 className="text-sm font-medium text-muted-foreground">{t(`${ns}.authorityLevel`)}</h4>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button aria-label={t(`${ns}.tooltip.ariaLabel`)}>
+                  <button type="button" className="inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={t(`${ns}.tooltip.ariaLabel`)}>
                     <Info className="h-4 w-4 text-muted-foreground" />
                   </button>
                 </TooltipTrigger>
@@ -158,40 +124,52 @@ export default function CasPartitionDisplay({ journal }: CasPartitionDisplayProp
               </Tooltip>
             </TooltipProvider>
         </div>
-        <AuthorityLevelDisplay level={journal.authorityJournal} />
+        {journal.authorityJournal
+          ? <AuthorityLevelDisplay level={journal.authorityJournal} />
+          : <span className="text-muted-foreground">—</span>}
       </div>
-      <Separator/>
+      <Separator />
       <div>
-        <h4 className="text-sm font-semibold text-muted-foreground mb-2">{t(`${ns}.majorCategory`)}</h4>
-        <div className="p-3 bg-secondary/50 rounded-lg">
-            <div className="flex flex-col md:grid md:grid-cols-[1fr_auto] md:items-center gap-2">
-                <p>{getMajorCategoryName(journal.majorCategory, locale)}</p>
-                <div className="flex items-center gap-2 justify-start md:justify-end">
-                    {journal.top === "是" && <Badge variant="default" className="bg-amber-500 text-white">Top</Badge>}
-                    <PartitionBadge partition={journal.majorCategoryPartition} />
-                    <p className="text-sm text-muted-foreground text-left w-[80px]">{getPartitionDetails(journal.majorCategoryPartition)}</p>
-                </div>
-            </div>
-        </div>
+        <h4 className="mb-2 text-sm font-medium text-muted-foreground">{t(`${ns}.majorCategory`)}</h4>
+        <CategoryRow
+          name={getMajorCategoryName(journal.majorCategory, locale)}
+          partition={journal.majorCategoryPartition}
+          top={journal.top === "是"}
+        />
       </div>
-      
-      {journal.minorCategories && journal.minorCategories.length > 0 && (
+      {journal.minorCategories?.length > 0 && (
         <div>
-            <Separator className="my-4"/>
-            <h4 className="text-sm font-semibold text-muted-foreground mb-2">{t(`${ns}.minorCategories`)}</h4>
-            <div className="space-y-3 p-3 bg-secondary/50 rounded-lg">
+          <h4 className="mb-1 text-sm font-medium text-muted-foreground">{t(`${ns}.minorCategories`)}</h4>
+          <div className="divide-y divide-border/60">
             {journal.minorCategories.map((category, index) => (
-                <div key={index} className="flex flex-col md:grid md:grid-cols-[1fr_auto] md:items-center gap-2 text-sm">
-                    <p className="font-medium">{getMinorCategoryName(category.name, locale)}</p>
-                    <div className="flex items-center gap-2 justify-start md:justify-end">
-                        <PartitionBadge partition={category.partition} />
-                        <p className="text-sm text-muted-foreground text-left w-[80px]">{getPartitionDetails(category.partition)}</p>
-                    </div>
-                </div>
+              <CategoryRow
+                key={index}
+                name={getMinorCategoryName(category.name, locale)}
+                partition={category.partition}
+              />
             ))}
-            </div>
+          </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function CategoryRow({ name, partition, top }: { name: string; partition: string; top?: boolean }) {
+  const { t } = useTranslation();
+  const rank = getPartitionDetails(partition);
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2 text-sm">
+      <div className="font-medium leading-snug [overflow-wrap:anywhere]">
+        {name || "—"}
+        {top && <Badge className="ml-2 bg-amber-500/15 text-amber-800 hover:bg-amber-500/15 dark:text-amber-300">Top</Badge>}
+      </div>
+      <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
+        <PartitionBadge partition={partition} />
+        <span className="text-right text-xs tabular-nums text-muted-foreground sm:w-[11ch] sm:text-sm">
+          <span className="sr-only">{t("journal.rank")} </span>{rank || "—"}
+        </span>
+      </div>
     </div>
   );
 }

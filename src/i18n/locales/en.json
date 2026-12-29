@@ -1,6 +1,9 @@
 
 {
     "nav": {
+        "menu": "Navigation",
+        "openMenu": "Open menu",
+        "closeMenu": "Close menu",
         "search": "Search",
         "browse": "Browse",
         "favorites": "Favorites",
@@ -43,8 +46,12 @@
         "unfavorite": "Remove from favorites",
         "basicInfo": "Basic Information",
         "year": "Year",
+        "partitionTableYear": "Partition table year",
+        "impactFactorYear": "Impact factor data year",
         "review": "Review Journal",
         "impactFactor": "Impact Factor",
+        "selectJournal": "Select journal {{name}}",
+        "rank": "Rank",
         "openAccess": "Open Access",
         "oa": "OA",
         "apc": "APC",
@@ -74,8 +81,11 @@
         "historyMajorPartition": "Major zone",
         "historyAuthority": "Authority level",
         "historyMinorCategories": "Minor categories",
-        "historyIfFootnote": "The horizontal axis shows Clarivate JCR release editions (e.g. JCR 2025). Values come from the JCR impact factors paired in each AJI edition.",
-        "historyPartitionFootnote": "Partition columns show CAS / XR years. When the partition system changes, refer to the partition source column.",
+        "historyIfFootnote": "The horizontal axis shows JCR release years. Each point shows the impact factor paired with an AJI edition. A filled point marks the current value.",
+        "historyPartitionFootnote": "Years in the source column refer to the CAS or XR partition tables and may differ from the AJI edition year.",
+        "historyUnplotted": "Not plotted",
+        "historyNotListed": "Not listed in this edition",
+        "historyNoEdition": "No matching edition",
         "historyNoIfData": "No impact factor data available.",
         "historyNoPartitionData": "No partition data (e.g. the 2027 edition is JCR impact factors only)."
     },

@@ -356,6 +356,7 @@ export default function CategoryPage() {
         handleSelectionChange(getPrimaryIssn(journal.issn), !selectedJournals.has(getPrimaryIssn(journal.issn)));
     } else {
         setJournalHistory([journal]);
+        window.scrollTo(0, 0);
     }
   };
 
@@ -799,13 +800,13 @@ export default function CategoryPage() {
           onClick={() => handleViewChange(id)}
           variant="ghost"
           className={cn(
-            "w-full justify-start text-base py-2.5 px-3 rounded-lg transition-colors",
+            "w-full justify-start gap-3 text-base py-2.5 px-3 rounded-lg transition-colors",
             view === id
               ? "bg-muted font-semibold text-primary"
               : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
           )}
         >
-          <Icon className="mr-3 h-5 w-5" />
+          <Icon aria-hidden className="shrink-0" />
           {t(labelKey)}
         </Button>
       ))}
@@ -813,14 +814,15 @@ export default function CategoryPage() {
   );
 
   const desktopNavItems = (
-    <nav className="hidden min-[820px]:flex items-center p-1 bg-muted/80 rounded-lg ring-1 ring-border/40">
+    <nav aria-label={t("nav.menu")} className="hidden min-[820px]:flex items-center p-1 bg-muted/80 rounded-lg ring-1 ring-border/40">
       {navViewItems.map(({ id, labelKey }) => (
         <button
           key={id}
           type="button"
           onClick={() => handleViewChange(id)}
+          aria-current={view === id ? "page" : undefined}
           className={cn(
-            "px-3 py-1.5 text-sm font-medium rounded-md transition-all duration-200",
+            "min-h-10 px-3 text-sm font-medium rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             view === id
               ? "bg-background text-foreground shadow-sm ring-1 ring-border/50"
               : "text-muted-foreground hover:text-foreground"
@@ -949,8 +951,11 @@ export default function CategoryPage() {
         <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 shadow-sm">
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center gap-4 sm:gap-6">
-              <Link href="/" className="flex items-center">
+              <Link href="/" className="flex flex-col items-start">
                 <AjiLogo />
+                <span className="mt-0.5 text-xs font-medium tabular-nums text-muted-foreground min-[820px]:hidden">
+                  {currentEdition.label[locale]} · {getEditionDisplayLabel(currentEdition)}
+                </span>
               </Link>
               {desktopNavItems}
             </div>
@@ -962,7 +967,7 @@ export default function CategoryPage() {
               <UserAvatar onLoginClick={() => setIsLoginDialogOpen(true)} />
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="outline" size="icon" className="min-[820px]:hidden" aria-label="打开菜单">
+                  <Button variant="outline" size="icon" className="min-[820px]:hidden" aria-label={t("nav.openMenu")}>
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
@@ -973,25 +978,25 @@ export default function CategoryPage() {
                         <AjiLogo />
                       </SheetTitle>
                       <SheetClose asChild>
-                        <Button variant="outline" size="icon" aria-label="关闭菜单">
+                        <Button variant="outline" size="icon" aria-label={t("nav.closeMenu")}>
                           <X className="h-5 w-5" />
                         </Button>
                       </SheetClose>
                       <SheetDescription className="sr-only">
-                        Main navigation menu
+                        {t("nav.menu")}
                       </SheetDescription>
                     </SheetHeader>
 
                     {/* Edition Switcher */}
                     <div className="flex flex-col gap-1.5">
-                      <span className="text-xs font-medium text-muted-foreground">数据版本</span>
+                      <span className="text-xs font-medium text-muted-foreground">{t("edition.switcherLabel")}</span>
                       <EditionSwitcher className="w-full" />
                     </div>
 
                     {/* Navigation Items */}
                     <div className="flex flex-col gap-1.5 pt-1">
-                      <span className="text-xs font-medium text-muted-foreground">页面导航</span>
-                      <div className="flex flex-col gap-1">
+                      <span className="text-xs font-medium text-muted-foreground">{t("nav.menu")}</span>
+                      <div className="flex flex-col gap-2">
                         {navItems}
                       </div>
                     </div>

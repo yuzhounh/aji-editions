@@ -229,7 +229,6 @@ export default function SharedListView({ shareId }: SharedListViewProps) {
               <JournalListItem
                 key={journal.issn}
                 journal={journal}
-                onClick={() => {}}
               />
             ))}
           </div>
